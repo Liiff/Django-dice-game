@@ -1,0 +1,15 @@
+{% load static %}<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}Tebak Dadu 2 Tahap{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block css %}{% endblock %}
+</head>
+<body>
+  <main class="papan">
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>
