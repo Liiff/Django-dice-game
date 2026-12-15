@@ -5,10 +5,45 @@ from .game_logic import GameTebakDadu
 from .ronde_sesi import RondeSesi
 from . import validator
 
+DEBUG_GAME = False
+
+
+def panduan(request):
+    """Menampilkan halaman Panduan Bermain."""
+    return render(request, "panduan.html")
+
 
 def anggota(request):
     """Menampilkan halaman Anggota Kelompok."""
     return render(request, "anggota.html")
+
+
+def main(request):
+    """Menampilkan halaman permainan sesuai tahap saat ini."""
+    sesi = RondeSesi(request.session)
+    tahap = sesi.get_tahap()
+    jumlah_dadu = sesi.get("jumlah_dadu", 1)
+    hasil_dadu_sesi = sesi.get("hasil_dadu")
+
+    pesan_error = sesi.get("pesan_error")
+    if pesan_error is not None:
+        sesi.simpan(pesan_error=None)
+
+    konteks = {
+        "tahap": tahap,
+        "jumlah_dadu": jumlah_dadu,
+        "total_min": jumlah_dadu,
+        "total_max": 6 * jumlah_dadu,
+        "pilihan_total": range(jumlah_dadu, 6 * jumlah_dadu + 1),
+        "tebakan_jenis": sesi.get("tebakan_jenis"),
+        "tebakan_total": sesi.get("tebakan_total"),
+        "status": sesi.get("status"),
+        "hasil_dadu": hasil_dadu_sesi if tahap == 3 else None,
+        "total": sum(hasil_dadu_sesi) if tahap == 3 and hasil_dadu_sesi else None,
+        "contekan": hasil_dadu_sesi if (tahap == 2 and DEBUG_GAME) else None,
+        "pesan_error": pesan_error,
+    }
+    return render(request, "game.html", konteks)
 
 
 @require_POST
@@ -59,4 +94,11 @@ def tahap_2(request):
     )
     
     # Mengakhiri POST dengan redirect("main")
+    return redirect("main")
+
+
+@require_POST
+def main_lagi(request):
+    """Mereset data ronde di sesi untuk memulai permainan baru."""
+    RondeSesi(request.session).reset()
     return redirect("main")
