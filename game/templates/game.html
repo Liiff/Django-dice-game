@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+{% block judul %}Permainan - Tebak Dadu{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/game.css' %}">{% endblock %}
+{% block isi %}
+  <ol class="langkah" aria-label="Tahapan">
+    <li {% if tahap == 1 %}class="aktif" aria-current="step"{% endif %}>Ganjil/Genap</li>
+    <li {% if tahap == 2 %}class="aktif" aria-current="step"{% endif %}>Total</li>
+    <li {% if tahap == 3 %}class="aktif" aria-current="step"{% endif %}>Hasil</li>
+  </ol>
+
+  {% if contekan %}
+    <div class="debug">Mode Debug — Hasil Dadu: {{ contekan|join:", " }}</div>
+  {% endif %}
+  {% if pesan_error %}<div class="error" role="alert">{{ pesan_error }}</div>{% endif %}
+
+  {% if tahap == 1 %}
+    <div class="meja"><div class="tempurung diam"><span>?</span></div></div>
+    <h1>Ganjil atau Genap?</h1>
+    <form action="{% url 'tahap_1' %}" method="post">
+      {% csrf_token %}
+      <fieldset>
+        <legend>Pilih jumlah dadu</legend>
+        <div class="jumlah">
+          <label><input type="radio" name="jumlah_dadu" value="1" {% if jumlah_dadu == 1 %}checked{% endif %}><span>⚀<small>1 Dadu</small></span></label>
+          <label><input type="radio" name="jumlah_dadu" value="2" {% if jumlah_dadu == 2 %}checked{% endif %}><span>⚀⚁<small>2 Dadu</small></span></label>
+          <label><input type="radio" name="jumlah_dadu" value="3" {% if jumlah_dadu == 3 %}checked{% endif %}><span>⚀⚁⚂<small>3 Dadu</small></span></label>
+        </div>
+      </fieldset>
+      <div class="pilihan">
+        <button class="tombol bahaya" type="submit" name="tebakan_jenis" value="ganjil">Tebak Ganjil</button>
+        <button class="tombol hijau" type="submit" name="tebakan_jenis" value="genap">Tebak Genap</button>
+      </div>
+    </form>
+
+  {% elif tahap == 2 %}
+    <div class="meja"><div class="tempurung"><span>{{ jumlah_dadu }}🎲</span></div></div>
+    <div class="status benar">Tebakan {{ tebakan_jenis|title }} kamu BENAR!</div>
+    <h1>Berapa total dadunya?</h1>
+    <form action="{% url 'tahap_2' %}" method="post">
+      {% csrf_token %}
+      <fieldset>
+        <legend>Pilih satu angka total ({{ total_min }}–{{ total_max }})</legend>
+        <div class="angka">
+          {% for n in pilihan_total %}
+            <label><input type="radio" name="tebakan_total" value="{{ n }}" required><span>{{ n }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <button class="tombol" type="submit">Cek Jawaban</button>
+    </form>
+
+  {% else %}
+    {% if status == "menang_sempurna" %}
+      <div class="konfeti" aria-hidden="true">{% for i in "123456789012345678" %}<i></i>{% endfor %}</div>
+    {% endif %}
+    <div class="meja terbuka">
+      <div class="tempurung angkat"></div>
+      <div class="deret">
+        {% for angka in hasil_dadu %}
+          <div class="dadu d{{ angka }}" role="img" aria-label="Dadu {{ forloop.counter }}: {{ angka }}">
+            {% for i in "123456789" %}<i></i>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <h1>
+      {% if status == "kalah_tahap_1" %}Kalah di Tahap 1
+      {% elif status == "menang_sempurna" %}🏆 Menang Sempurna!
+      {% else %}Menang Sebagian{% endif %}
+    </h1>
+    <p class="total">Total <b>{{ total }}</b></p>
+
+    <div class="status {% if status == 'kalah_tahap_1' %}salah{% else %}benar{% endif %}">
+      {% if status == "kalah_tahap_1" %}✘{% else %}✔{% endif %}
+      Ganjil/Genap: kamu pilih {{ tebakan_jenis|title }}
+    </div>
+    {% if status != "kalah_tahap_1" %}
+      <div class="status {% if status == 'menang_sempurna' %}benar{% else %}salah{% endif %}">
+        {% if status == "menang_sempurna" %}✔{% else %}✘{% endif %}
+        Total: kamu tebak {{ tebakan_total }}
+      </div>
+    {% else %}
+      <div class="status lewati">Tebak total: tidak dijalankan</div>
+    {% endif %}
+
+    <form action="{% url 'main_lagi' %}" method="post">
+      {% csrf_token %}
+      <button class="tombol" type="submit">🔁 Main Lagi</button>
+    </form>
+  {% endif %}
+
+  <a class="kembali" href="{% url 'menu' %}">← Kembali ke Menu Utama</a>
+{% endblock %}
