@@ -13,6 +13,11 @@ def panduan(request):
     return render(request, "panduan.html")
 
 
+def aturan(request):
+    """Menampilkan halaman Aturan Permainan."""
+    return render(request, "aturan.html")
+
+
 def anggota(request):
     """Menampilkan halaman Anggota Kelompok."""
     return render(request, "anggota.html")
@@ -44,6 +49,47 @@ def main(request):
         "pesan_error": pesan_error,
     }
     return render(request, "game.html", konteks)
+
+
+@require_POST
+def tahap_1(request):
+    """Memproses tebakan Ganjil/Genap pada Tahap 1."""
+    sesi = RondeSesi(request.session)
+    if sesi.get_tahap() != 1:
+        return redirect("main")
+
+    jumlah = validator.jumlah_dadu(request.POST.get("jumlah_dadu"))
+    if jumlah is None:
+        sesi.simpan(pesan_error="Jumlah dadu harus berupa angka 1, 2, atau 3.")
+        return redirect("main")
+
+    tebakan_jenis = validator.tebakan_jenis(request.POST.get("tebakan_jenis"))
+    if tebakan_jenis is None:
+        sesi.simpan(pesan_error="Tebakan harus bernilai Ganjil atau Genap.")
+        return redirect("main")
+
+    game = GameTebakDadu(jumlah)
+    hasil_dadu = game.kocok_semua()
+
+    if game.cek_tahap_1(tebakan_jenis):
+        sesi.simpan(
+            tahap=2,
+            jumlah_dadu=jumlah,
+            hasil_dadu=hasil_dadu,
+            tebakan_jenis=tebakan_jenis,
+            pesan_error=None,
+        )
+    else:
+        sesi.simpan(
+            tahap=3,
+            jumlah_dadu=jumlah,
+            hasil_dadu=hasil_dadu,
+            tebakan_jenis=tebakan_jenis,
+            tebakan_total=None,
+            status="kalah_tahap_1",
+            pesan_error=None,
+        )
+    return redirect("main")
 
 
 @require_POST
