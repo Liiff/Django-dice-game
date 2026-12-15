@@ -5,7 +5,7 @@ def jumlah_dadu(nilai) -> int | None:
     except (TypeError, ValueError):
         return None
 
-    if 1 <= jumlah <= 3:
+    if jumlah >= 1 and jumlah <= 3:
         return jumlah
     return None
 
