@@ -7,6 +7,10 @@ from . import validator
 
 DEBUG_GAME = False
 
+def menu(request):
+    """Menampilkan menu utama dan menghapus sisa data ronde di sesi."""
+    RondeSesi(request.session).reset()
+    return render(request, "menu.html")
 
 def panduan(request):
     """Menampilkan halaman Panduan Bermain."""
