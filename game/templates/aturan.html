@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block judul %}Aturan Permainan - Tebak Dadu{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/info.css' %}">{% endblock %}
+{% block isi %}
+  <h1>Aturan Permainan</h1>
+  <ol class="aturan">
+    <li>Pilih <b>1, 2, atau 3 dadu</b>. Setiap dadu menghasilkan angka acak <b>1–6</b>.</li>
+    <li><b>Tahap 1:</b> tebak apakah total seluruh dadu <b>Ganjil</b> atau <b>Genap</b>.</li>
+    <li>Jika tebakan salah, ronde <b>langsung berakhir</b> (Kalah di Tahap 1).</li>
+    <li><b>Tahap 2:</b> jika benar, tebak <b>total nilai semua dadu</b>.</li>
+    <li>Total tepat berarti <b>Menang Sempurna</b>.</li>
+  </ol>
+  <table>
+    <tr><th>Ganjil/Genap</th><th>Total</th><th>Status Akhir</th></tr>
+    <tr><td>Salah</td><td>-</td><td>Kalah di Tahap 1</td></tr>
+    <tr><td>Benar</td><td>Salah</td><td>Menang Sebagian</td></tr>
+    <tr><td>Benar</td><td>Benar</td><td>Menang Sempurna</td></tr>
+  </table>
+  <a class="kembali" href="{% url 'menu' %}">← Kembali ke Menu Utama</a>
+{% endblock %}
