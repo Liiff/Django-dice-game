@@ -1,16 +1,18 @@
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .game_logic import GameTebakDadu
-from .ronde_sesi import RondeSesi
+from .Game_logic import GameTebakDadu
+from .Ronde_sesi import RondeSesi
 from . import validator
 
 DEBUG_GAME = False
+
 
 def menu(request):
     """Menampilkan menu utama dan menghapus sisa data ronde di sesi."""
     RondeSesi(request.session).reset()
     return render(request, "menu.html")
+
 
 def panduan(request):
     """Menampilkan halaman Panduan Bermain."""
