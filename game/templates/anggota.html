@@ -1,30 +1,127 @@
-{% extends "base.html" %}
 {% load static %}
-{% block judul %}Anggota Kelompok - Tebak Dadu{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'css/info.css' %}">{% endblock %}
-{% block isi %}
-  <h1>Anggota Kelompok</h1>
-  <ul class="pengembang">
-    <li>
-      <div class="avatar">1</div>
-      <b>BE 1</b><br>
-      <small>Logika Permainan OOP (<code>game_logic.py</code>) &amp; Unit Test</small>
-    </li>
-    <li>
-      <div class="avatar">2</div>
-      <b>BE 2</b><br>
-      <small>Setup Django, Sesi (<code>ronde_sesi.py</code>) &amp; <code>README.md</code></small>
-    </li>
-    <li>
-      <div class="avatar">3</div>
-      <b>BE 3</b><br>
-      <small>Validasi Input &amp; Controller (<code>validator.py</code>, <code>views.py</code>)</small>
-    </li>
-    <li>
-      <div class="avatar">4</div>
-      <b>FE 1–3</b><br>
-      <small>Antarmuka Template HTML5 &amp; Styling CSS3</small>
-    </li>
-  </ul>
-  <a class="kembali" href="{% url 'menu' %}">← Kembali ke Menu Utama</a>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anggota Kelompok — Tebak Dadu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cream-ivory': '#F5EEDB',
+            'cream-paper': '#FAF6EB',
+            'deep-teal': '#1E5654',
+            'teal-accent': '#2A6F6B',
+            'crimson-red': '#B8332A',
+            'mustard-ochre': '#D99B26',
+            'charcoal-ink': '#1F2421',
+          },
+          fontFamily: {
+            'display': ['"Playfair"', 'serif'],
+            'body': ['"Voltaire"', 'sans-serif'],
+            'label': ['"Source Code Pro"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@700&family=Voltaire&family=Source+Code+Pro:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-cream-ivory text-charcoal-ink min-h-screen md:h-screen md:overflow-hidden antialiased selection:bg-mustard-ochre selection:text-charcoal-ink">
+
+  <main class="relative min-h-screen md:h-screen w-full flex items-center justify-center p-4 md:p-8 overflow-y-auto md:overflow-hidden">
+    <!-- Retro Collage Background -->
+    <img src="{% static 'assets/menu_bg.jpg' %}" alt="" aria-hidden="true" class="fixed inset-0 w-full h-full object-cover object-center pointer-events-none select-none z-0">
+    <div class="fixed inset-0 bg-charcoal-ink/25 backdrop-blur-[2px] pointer-events-none z-0"></div>
+
+    <!-- Retro Audio Toggle Button -->
+    <button id="retro-audio-toggle" type="button" aria-label="Toggle Musik dan Efek Suara" class="fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full bg-cream-paper/95 border-2 border-charcoal-ink text-charcoal-ink font-label text-xs font-bold shadow-[3px_3px_0px_#1F2421] hover:-translate-y-0.5 active:translate-y-0 transition-transform cursor-pointer">
+      <span data-audio-icon class="material-symbols-outlined text-[18px] text-deep-teal">volume_up</span>
+      <span data-audio-label>Musik: On</span>
+    </button>
+
+    <!-- Main Retro Editorial Card -->
+    <section aria-label="Anggota Kelompok" class="relative z-10 w-full max-w-4xl bg-cream-paper border-[3px] border-charcoal-ink rounded-lg shadow-[8px_8px_0px_#1F2421] p-6 md:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-dashed border-charcoal-ink/30 pb-4 mb-6">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-mustard-ochre text-charcoal-ink border-2 border-charcoal-ink shadow-[3px_3px_0px_#1F2421]">
+            <span class="material-symbols-outlined text-2xl">groups</span>
+          </span>
+          <div>
+            <p class="font-label text-xs uppercase tracking-widest text-deep-teal font-bold">Tebak Dadu • Tim Pengembang</p>
+            <h1 class="font-display text-3xl md:text-4xl font-bold text-charcoal-ink leading-tight">Anggota Kelompok</h1>
+          </div>
+        </div>
+        <a href="{% url 'menu' %}" class="ticket-btn inline-flex items-center gap-2 px-4 py-2 rounded-md bg-cream-ivory border-2 border-charcoal-ink font-label text-xs font-bold text-charcoal-ink shadow-[3px_3px_0px_#1F2421] hover:-translate-y-0.5 active:translate-y-0 transition-transform self-start md:self-auto">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          Menu Utama
+        </a>
+      </div>
+
+      <!-- 6 Member Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <!-- 1. Project Manager -->
+        <article class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full bg-crimson-red text-cream-paper border-2 border-charcoal-ink flex items-center justify-center font-label text-xs font-bold">01</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-mustard-ochre border border-charcoal-ink font-label text-[11px] font-bold text-charcoal-ink uppercase">Project Manager</span>
+          </div>
+          <h2 class="font-display text-xl font-bold text-charcoal-ink leading-snug">Mukhalif Safra Aditya</h2>
+        </article>
+
+        <!-- 2 -->
+        <article class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full bg-deep-teal text-cream-paper border-2 border-charcoal-ink flex items-center justify-center font-label text-xs font-bold">02</span>
+            <span class="material-symbols-outlined text-deep-teal/70">person</span>
+          </div>
+          <h2 class="font-display text-xl font-bold text-charcoal-ink leading-snug">Muhammad Haikal Al Musyafar</h2>
+        </article>
+
+        <!-- 3 -->
+        <article class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full bg-deep-teal text-cream-paper border-2 border-charcoal-ink flex items-center justify-center font-label text-xs font-bold">03</span>
+            <span class="material-symbols-outlined text-deep-teal/70">person</span>
+          </div>
+          <h2 class="font-display text-xl font-bold text-charcoal-ink leading-snug">Muhammad Badali Al Amin</h2>
+        </article>
+
+        <!-- 4 -->
+        <article class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full bg-deep-teal text-cream-paper border-2 border-charcoal-ink flex items-center justify-center font-label text-xs font-bold">04</span>
+            <span class="material-symbols-outlined text-deep-teal/70">person</span>
+          </div>
+          <h2 class="font-display text-xl font-bold text-charcoal-ink leading-snug">Muhammad Rayhan Noor</h2>
+        </article>
+
+        <!-- 5 -->
+        <article class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full bg-deep-teal text-cream-paper border-2 border-charcoal-ink flex items-center justify-center font-label text-xs font-bold">05</span>
+            <span class="material-symbols-outlined text-deep-teal/70">person</span>
+          </div>
+          <h2 class="font-display text-xl font-bold text-charcoal-ink leading-snug">Ryan Ramadhan Putra</h2>
+        </article>
+
+        <!-- 6 -->
+        <article class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-full bg-deep-teal text-cream-paper border-2 border-charcoal-ink flex items-center justify-center font-label text-xs font-bold">06</span>
+            <span class="material-symbols-outlined text-deep-teal/70">person</span>
+          </div>
+          <h2 class="font-display text-xl font-bold text-charcoal-ink leading-snug">Muhammad Irfan</h2>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="{% static 'js/retro_audio.js' %}"></script>
+</body>
+</html>
