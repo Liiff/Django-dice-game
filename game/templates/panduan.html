@@ -1,15 +1,129 @@
-{% extends "base.html" %}
 {% load static %}
-{% block judul %}Panduan Bermain - Tebak Dadu{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'css/info.css' %}">{% endblock %}
-{% block isi %}
-  <h1>Panduan Bermain</h1>
-  <ol class="aturan">
-    <li>Klik <b>Mainkan Game</b> dari menu utama.</li>
-    <li>Pilih jumlah dadu yang ingin dimainkan (<b>1, 2, atau 3 dadu</b>).</li>
-    <li>Pada <b>Tahap 1</b>, tebak apakah total angka seluruh dadu bernilai <b>Ganjil</b> atau <b>Genap</b>.</li>
-    <li>Jika tebakan Tahap 1 benar, lanjutkan ke <b>Tahap 2</b> untuk menebak <b>total nilai seluruh dadu</b>.</li>
-    <li>Lihat rincian hasil akhir dan klik <b>Main Lagi</b> untuk memulai ronde baru.</li>
-  </ol>
-  <a class="kembali" href="{% url 'menu' %}">← Kembali ke Menu Utama</a>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan Bermain — Tebak Dadu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cream-ivory': '#F5EEDB',
+            'cream-paper': '#FAF6EB',
+            'deep-teal': '#1E5654',
+            'teal-accent': '#2A6F6B',
+            'crimson-red': '#B8332A',
+            'mustard-ochre': '#D99B26',
+            'charcoal-ink': '#1F2421',
+          },
+          fontFamily: {
+            'display': ['"Playfair"', 'serif'],
+            'body': ['"Voltaire"', 'sans-serif'],
+            'label': ['"Source Code Pro"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@700&family=Voltaire&family=Source+Code+Pro:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-cream-ivory text-charcoal-ink min-h-screen md:h-screen md:overflow-hidden antialiased selection:bg-mustard-ochre selection:text-charcoal-ink">
+
+  <main class="relative min-h-screen md:h-screen w-full flex items-center justify-center p-4 md:p-8 overflow-y-auto md:overflow-hidden">
+    <!-- Retro Collage Background -->
+    <img src="{% static 'assets/menu_bg.jpg' %}" alt="" aria-hidden="true" class="fixed inset-0 w-full h-full object-cover object-center pointer-events-none select-none z-0">
+    <div class="fixed inset-0 bg-charcoal-ink/25 backdrop-blur-[2px] pointer-events-none z-0"></div>
+
+    <!-- Retro Audio Toggle Button -->
+    <button id="retro-audio-toggle" type="button" aria-label="Toggle Musik dan Efek Suara" class="fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full bg-cream-paper/95 border-2 border-charcoal-ink text-charcoal-ink font-label text-xs font-bold shadow-[3px_3px_0px_#1F2421] hover:-translate-y-0.5 active:translate-y-0 transition-transform cursor-pointer">
+      <span data-audio-icon class="material-symbols-outlined text-[18px] text-deep-teal">volume_up</span>
+      <span data-audio-label>Musik: On</span>
+    </button>
+
+    <!-- Main Retro Editorial Card -->
+    <section aria-label="Panduan Bermain" class="relative z-10 w-full max-w-4xl bg-cream-paper border-[3px] border-charcoal-ink rounded-lg shadow-[8px_8px_0px_#1F2421] p-6 md:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-dashed border-charcoal-ink/30 pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-deep-teal text-cream-paper border-2 border-charcoal-ink shadow-[3px_3px_0px_#1F2421]">
+            <span class="material-symbols-outlined text-2xl">menu_book</span>
+          </span>
+          <div>
+            <p class="font-label text-xs uppercase tracking-widest text-crimson-red font-bold">Tebak Dadu • Langkah Bermain</p>
+            <h1 class="font-display text-3xl md:text-4xl font-bold text-charcoal-ink leading-tight">Panduan Bermain</h1>
+          </div>
+        </div>
+        <a href="{% url 'menu' %}" class="ticket-btn inline-flex items-center gap-2 px-4 py-2 rounded-md bg-cream-ivory border-2 border-charcoal-ink font-label text-xs font-bold text-charcoal-ink shadow-[3px_3px_0px_#1F2421] hover:-translate-y-0.5 active:translate-y-0 transition-transform self-start md:self-auto">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          Menu Utama
+        </a>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <!-- Left: 5 Steps -->
+        <div class="md:col-span-7 space-y-2.5">
+          <h2 class="font-label text-xs uppercase tracking-wider text-deep-teal font-bold mb-2">Urutan Langkah</h2>
+          <ol class="space-y-2.5 font-body text-base md:text-[17px] leading-snug">
+            <li class="flex items-start gap-3 bg-cream-ivory/80 border border-charcoal-ink/20 rounded-md p-2.5">
+              <span class="shrink-0 w-6 h-6 rounded-full bg-deep-teal text-cream-paper font-label text-xs font-bold flex items-center justify-center mt-0.5">1</span>
+              <span>Klik <strong>Mainkan Game</strong> dari menu utama.</span>
+            </li>
+            <li class="flex items-start gap-3 bg-cream-ivory/80 border border-charcoal-ink/20 rounded-md p-2.5">
+              <span class="shrink-0 w-6 h-6 rounded-full bg-deep-teal text-cream-paper font-label text-xs font-bold flex items-center justify-center mt-0.5">2</span>
+              <span>Pilih jumlah dadu yang ingin dimainkan (<strong>1, 2, atau 3 dadu</strong>).</span>
+            </li>
+            <li class="flex items-start gap-3 bg-cream-ivory/80 border border-charcoal-ink/20 rounded-md p-2.5">
+              <span class="shrink-0 w-6 h-6 rounded-full bg-crimson-red text-cream-paper font-label text-xs font-bold flex items-center justify-center mt-0.5">3</span>
+              <span>Pada <strong>Tahap 1</strong>, tebak apakah total angka seluruh dadu bernilai <strong>Ganjil</strong> atau <strong>Genap</strong>.</span>
+            </li>
+            <li class="flex items-start gap-3 bg-cream-ivory/80 border border-charcoal-ink/20 rounded-md p-2.5">
+              <span class="shrink-0 w-6 h-6 rounded-full bg-mustard-ochre text-charcoal-ink font-label text-xs font-bold flex items-center justify-center mt-0.5">4</span>
+              <span>Jika tebakan Tahap 1 benar, lanjutkan ke <strong>Tahap 2</strong> untuk menebak <strong>total nilai seluruh dadu</strong>.</span>
+            </li>
+            <li class="flex items-start gap-3 bg-cream-ivory/80 border border-charcoal-ink/20 rounded-md p-2.5">
+              <span class="shrink-0 w-6 h-6 rounded-full bg-deep-teal text-cream-paper font-label text-xs font-bold flex items-center justify-center mt-0.5">5</span>
+              <span>Lihat rincian hasil akhir dan klik <strong>Main Lagi</strong> untuk memulai ronde baru.</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Right: Quick Tips & CTA -->
+        <div class="md:col-span-5 flex flex-col gap-4">
+          <div class="bg-cream-ivory border-2 border-charcoal-ink rounded-md p-4 shadow-[4px_4px_0px_#1F2421] space-y-3">
+            <div class="flex items-center gap-2 font-label text-xs uppercase tracking-wider text-deep-teal font-bold border-b border-charcoal-ink/15 pb-2">
+              <span class="material-symbols-outlined text-base">tips_and_updates</span>
+              Ringkasan Rentang Total
+            </div>
+            <div class="space-y-2 font-body text-sm md:text-base">
+              <div class="flex items-center justify-between bg-cream-paper px-3 py-2 rounded border border-charcoal-ink/15">
+                <span>1 Dadu</span>
+                <span class="font-label font-bold text-deep-teal">1 – 6</span>
+              </div>
+              <div class="flex items-center justify-between bg-cream-paper px-3 py-2 rounded border border-charcoal-ink/15">
+                <span>2 Dadu</span>
+                <span class="font-label font-bold text-deep-teal">2 – 12</span>
+              </div>
+              <div class="flex items-center justify-between bg-cream-paper px-3 py-2 rounded border border-charcoal-ink/15">
+                <span>3 Dadu</span>
+                <span class="font-label font-bold text-deep-teal">3 – 18</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="{% url 'main' %}" class="ticket-btn w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-crimson-red text-cream-paper border-2 border-charcoal-ink font-display text-lg font-bold shadow-[4px_4px_0px_#1F2421] hover:-translate-y-0.5 active:translate-y-0 transition-transform">
+            <span class="material-symbols-outlined">casino</span>
+            Mainkan Game Sekarang
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{% static 'js/retro_audio.js' %}"></script>
+</body>
+</html>
