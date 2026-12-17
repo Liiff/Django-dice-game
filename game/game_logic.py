@@ -49,5 +49,5 @@ class GameTebakDadu:
         return self.cek_tahap_2(tebakan_total)
 
     def menang_sebagian(self, tebakan_total: int) -> bool:
-        """Mengembalikan True jika lolos tahap 1 namun tebakan total belum tepat."""
+        """Mengembalikan True jika tebakan total pada Tahap 2 meleset dari total dadu."""
         return not self.cek_tahap_2(tebakan_total)
