@@ -1,6 +1,6 @@
 # Tebak Dadu
 
-Game web berbasis Django bergaya tebak dadu tempurung. Pemain memilih 1-3 dadu, lalu menebak dalam 2 tahap: **ganjil/genap** terlebih dahulu, kemudian **total angka dadu**.
+Game web berbasis Django bergaya tebak dadu. Pemain memilih 1-3 dadu, lalu menebak dalam 2 tahap: **ganjil/genap** terlebih dahulu, kemudian **total angka dadu**.
 
 > Project UAS mata kuliah **Pemrograman Berorientasi Objek**
 
@@ -21,7 +21,7 @@ Game web berbasis Django bergaya tebak dadu tempurung. Pemain memilih 1-3 dadu, 
 - Permainan 2 tahap dengan hasil akhir: Kalah di Tahap 1, Menang Sebagian, atau Menang Sempurna
 - Hasil dadu disimpan di sisi server (session), sehingga tidak bisa dicurangi lewat browser
 - Validasi input di sisi server dan proteksi CSRF pada semua form
-- Animasi tempurung, tampilan dadu, dan konfeti saat Menang Sempurna
+- Animasi tampilan dadu, dan konfeti saat Menang Sempurna
 - Halaman menu, panduan bermain, aturan permainan, dan anggota kelompok
 - Mode debug opsional untuk menampilkan hasil dadu saat pengujian
 
