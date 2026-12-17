@@ -5,7 +5,7 @@ def jumlah_dadu(nilai) -> int | None:
     except (TypeError, ValueError):
         return None
 
-    if 1 <= jumlah <= 3:
+    if jumlah >= 1 and jumlah <= 3:
         return jumlah
     return None
 
@@ -14,7 +14,9 @@ def tebakan_jenis(nilai) -> str | None:
     """Memvalidasi tebakan paritas harus 'ganjil' atau 'genap'."""
     if not isinstance(nilai, str):
         return None
+    
     tebakan = nilai.strip().lower()
+    
     if tebakan in ("ganjil", "genap"):
         return tebakan
     return None
@@ -27,6 +29,7 @@ def tebakan_total(nilai, jumlah_dadu: int) -> int | None:
     except (TypeError, ValueError):
         return None
 
-    if jumlah_dadu <= total <= 6 * jumlah_dadu:
+    if total >= jumlah_dadu and total <= 6 * jumlah_dadu:
         return total
-    return None
+    else:
+        return None
