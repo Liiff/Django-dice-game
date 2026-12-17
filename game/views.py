@@ -1,8 +1,8 @@
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .game_logic import GameTebakDadu
-from .ronde_sesi import RondeSesi
+from .Game_logic import GameTebakDadu
+from .Ronde_sesi import RondeSesi
 from . import Validator
 
 DEBUG_GAME = False
