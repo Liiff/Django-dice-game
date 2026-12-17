@@ -3,7 +3,7 @@ from django.views.decorators.http import require_POST
 
 from .Game_logic import GameTebakDadu
 from .Ronde_sesi import RondeSesi
-from . import Validator
+from . import validator
 
 DEBUG_GAME = False
 
@@ -64,12 +64,12 @@ def tahap_1(request):
     if sesi.get_tahap() != 1:
         return redirect("main")
 
-    jumlah = Validator.jumlah_dadu(request.POST.get("jumlah_dadu"))
+    jumlah = validator.jumlah_dadu(request.POST.get("jumlah_dadu"))
     if jumlah is None:
         sesi.simpan(pesan_error="Jumlah dadu harus berupa angka 1, 2, atau 3.")
         return redirect("main")
 
-    tebakan_jenis = Validator.tebakan_jenis(request.POST.get("tebakan_jenis"))
+    tebakan_jenis = validator.tebakan_jenis(request.POST.get("tebakan_jenis"))
     if tebakan_jenis is None:
         sesi.simpan(pesan_error="Tebakan harus bernilai Ganjil atau Genap.")
         return redirect("main")
@@ -116,7 +116,7 @@ def tahap_2(request):
         return redirect("main")
 
     # Memvalidasi tebakan_total
-    tebakan_total = Validator.tebakan_total(
+    tebakan_total = validator.tebakan_total(
         request.POST.get("tebakan_total"), jumlah
     )
     if tebakan_total is None:

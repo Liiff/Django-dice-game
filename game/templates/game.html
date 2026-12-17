@@ -1,610 +1,94 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TEBAK DADU // ARENA</title>
-    <link rel="icon" type="image/webp" href="{% static 'assets/opt/dadu.webp' %}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+{% block judul %}Permainan - Tebak Dadu{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/game.css' %}">{% endblock %}
+{% block isi %}
+  <ol class="langkah" aria-label="Tahapan">
+    <li {% if tahap == 1 %}class="aktif" aria-current="step"{% endif %}>Ganjil/Genap</li>
+    <li {% if tahap == 2 %}class="aktif" aria-current="step"{% endif %}>Total</li>
+    <li {% if tahap == 3 %}class="aktif" aria-current="step"{% endif %}>Hasil</li>
+  </ol>
 
-    <style>
-        :root {
-            --paper-cream: #f7f2e4;
-            --paper-warm: #efe6cf;
-            --teal-deep: #144d53;
-            --mustard: #de922c;
-            --crimson: #9e2a2b;
-            --ink: #1e1b18;
-        }
+  {% if contekan %}
+    <div class="debug">Mode Debug — Hasil Dadu: {{ contekan|join:", " }}</div>
+  {% endif %}
+  {% if pesan_error %}<div class="error" role="alert">{{ pesan_error }}</div>{% endif %}
 
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background-color: var(--paper-warm);
-            background-image:
-                linear-gradient(125deg, var(--teal-deep) 0%, var(--teal-deep) 24%, transparent 24.2%),
-                linear-gradient(305deg, var(--mustard) 0%, var(--mustard) 22%, transparent 22.2%),
-                linear-gradient(25deg, var(--crimson) 0%, var(--crimson) 18%, transparent 18.2%);
-            color: var(--ink);
-            overflow-x: hidden;
-        }
-
-        .font-display {
-            font-family: 'Anton', sans-serif;
-            letter-spacing: 0.04em;
-        }
-
-        .font-mono-num {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .scrapbook-board {
-            background-color: var(--paper-cream);
-            background-image:
-                linear-gradient(rgba(20, 77, 83, 0.07) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(20, 77, 83, 0.07) 1px, transparent 1px);
-            background-size: 16px 16px;
-            border: 3px solid var(--ink);
-            box-shadow: 8px 8px 0px var(--ink);
-            position: relative;
-        }
-
-        .arena-stage {
-            background-color: #144d53;
-            background-image:
-                linear-gradient(rgba(30, 27, 24, 0.42), rgba(30, 27, 24, 0.58)),
-                url("{% static 'assets/opt/arena.webp' %}");
-            background-size: cover;
-            background-position: center;
-            border: 3px solid var(--ink);
-            box-shadow: 8px 8px 0px var(--ink);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .scene {
-            width: 82px;
-            height: 82px;
-            perspective: 650px;
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .cube {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 1.25s cubic-bezier(0.18, 0.89, 0.32, 1.15);
-        }
-
-        .cube-face {
-            position: absolute;
-            width: 82px;
-            height: 82px;
-            border-radius: 14px;
-            background: #f7f2e4;
-            border: 3px solid var(--ink);
-            box-shadow: inset -4px -4px 0px rgba(30, 27, 24, 0.14);
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            padding: 11px;
-            gap: 3px;
-        }
-
-        .face-1 { transform: rotateY(0deg) translateZ(41px); }
-        .face-6 { transform: rotateY(180deg) translateZ(41px); }
-        .face-2 { transform: rotateY(90deg) translateZ(41px); }
-        .face-5 { transform: rotateY(-90deg) translateZ(41px); }
-        .face-3 { transform: rotateX(90deg) translateZ(41px); }
-        .face-4 { transform: rotateX(-90deg) translateZ(41px); }
-
-        .pip {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: var(--teal-deep);
-            align-self: center;
-            justify-self: center;
-        }
-
-        .pip.red {
-            background: var(--crimson);
-            border: 1.5px solid var(--ink);
-        }
-
-        .pip-tl { grid-area: 1 / 1; }
-        .pip-tr { grid-area: 1 / 3; }
-        .pip-ml { grid-area: 2 / 1; }
-        .pip-c  { grid-area: 2 / 2; }
-        .pip-mr { grid-area: 2 / 3; }
-        .pip-bl { grid-area: 3 / 1; }
-        .pip-br { grid-area: 3 / 3; }
-
-        .mystery-dice {
-            width: 82px;
-            height: 82px;
-            border-radius: 14px;
-            background: var(--paper-cream);
-            border: 3px solid var(--ink);
-            box-shadow: 5px 5px 0px var(--ink);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--teal-deep);
-            font-family: 'Anton', sans-serif;
-            font-size: 2.25rem;
-            animation: floatMystery 2.4s ease-in-out infinite alternate;
-        }
-
-        @keyframes floatMystery {
-            0% { transform: translateY(0px) rotate(-3deg); }
-            100% { transform: translateY(-8px) rotate(3deg); }
-        }
-
-        .btn-brutal {
-            border: 2.5px solid var(--ink);
-            box-shadow: 4px 4px 0px var(--ink);
-            transition: all 0.12s ease;
-        }
-        .btn-brutal:hover:not(:disabled) {
-            transform: translate(-1px, -1px);
-            box-shadow: 5px 5px 0px var(--ink);
-        }
-        .btn-brutal:active:not(:disabled) {
-            transform: translate(3px, 3px);
-            box-shadow: 1px 1px 0px var(--ink);
-        }
-
-        @keyframes comicShake {
-            0%, 100% { transform: translate(0, 0) rotate(0deg); }
-            20% { transform: translate(-5px, 3px) rotate(-1deg); }
-            40% { transform: translate(5px, -3px) rotate(1deg); }
-            60% { transform: translate(-3px, -2px) rotate(-0.5deg); }
-            80% { transform: translate(3px, 2px) rotate(0.5deg); }
-        }
-        .shake-active {
-            animation: comicShake 0.35s ease-in-out;
-        }
-
-        .radio-chip input:checked + span {
-            background-color: var(--mustard);
-            color: var(--ink);
-            transform: translate(-1px, -1px);
-            box-shadow: 5px 5px 0px var(--ink);
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col justify-between p-4 sm:p-6 select-none">
-
-    <!-- TOP HEADER BAR -->
-    <header class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 z-10">
-        <a href="{% url 'menu' %}" class="btn-brutal bg-[#f7f2e4] text-[#1e1b18] px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>MENU UTAMA</span>
-        </a>
-
-        <div class="flex items-center gap-2.5 mx-auto md:mx-0">
-            <div class="bg-[#144d53] text-[#f7f2e4] border-2 border-[#1e1b18] px-3.5 py-1.5 shadow-[4px_4px_0px_#1e1b18] flex items-center gap-2 rounded-lg">
-                <i data-lucide="layers" class="w-4 h-4 text-[#de922c]"></i>
-                <span class="text-xs font-bold">TAHAP: <strong class="font-mono-num text-[#de922c] text-sm">{{ tahap }}/3</strong></span>
-            </div>
-
-            <button id="sound-toggle" type="button" class="bg-[#f7f2e4] text-[#1e1b18] p-2 border-2 border-[#1e1b18] shadow-[4px_4px_0px_#1e1b18] rounded-lg cursor-pointer" title="Toggle Audio">
-                <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
-            </button>
+  {% if tahap == 1 %}
+    <div class="meja"><div class="tempurung diam"><span>?</span></div></div>
+    <h1>Ganjil atau Genap?</h1>
+    <form action="{% url 'tahap_1' %}" method="post">
+      {% csrf_token %}
+      <fieldset>
+        <legend>Pilih jumlah dadu</legend>
+        <div class="jumlah">
+          <label><input type="radio" name="jumlah_dadu" value="1" {% if jumlah_dadu == 1 %}checked{% endif %}><span>⚀<small>1 Dadu</small></span></label>
+          <label><input type="radio" name="jumlah_dadu" value="2" {% if jumlah_dadu == 2 %}checked{% endif %}><span>⚀⚁<small>2 Dadu</small></span></label>
+          <label><input type="radio" name="jumlah_dadu" value="3" {% if jumlah_dadu == 3 %}checked{% endif %}><span>⚀⚁⚂<small>3 Dadu</small></span></label>
         </div>
-    </header>
+      </fieldset>
+      <div class="pilihan">
+        <button class="tombol bahaya" type="submit" name="tebakan_jenis" value="ganjil">Tebak Ganjil</button>
+        <button class="tombol hijau" type="submit" name="tebakan_jenis" value="genap">Tebak Genap</button>
+      </div>
+    </form>
 
-    <!-- MAIN 3-COLUMN SCRAPBOOK LAYOUT -->
-    <main class="max-w-7xl w-full mx-auto py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch my-auto z-10">
+  {% elif tahap == 2 %}
+    <div class="meja"><div class="tempurung"><span>{{ jumlah_dadu }}🎲</span></div></div>
+    <div class="status benar">Tebakan {{ tebakan_jenis|title }} kamu BENAR!</div>
+    <h1>Berapa total dadunya?</h1>
+    <form action="{% url 'tahap_2' %}" method="post">
+      {% csrf_token %}
+      <fieldset>
+        <legend>Pilih satu angka total ({{ total_min }}–{{ total_max }})</legend>
+        <div class="angka">
+          {% for n in pilihan_total %}
+            <label><input type="radio" name="tebakan_total" value="{{ n }}" required><span>{{ n }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <button class="tombol" type="submit">Cek Jawaban</button>
+    </form>
 
-        <!-- LEFT PANEL: PREDICTION CONTROL -->
-        <section class="lg:col-span-4 scrapbook-board rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div>
-                <div class="flex items-center justify-between border-b-2 border-[#1e1b18] pb-2.5 mb-4">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-[#1e1b18] text-[#f7f2e4] font-mono-num text-xs px-2 py-0.5 font-bold">0{{ tahap }}</span>
-                        <h2 class="font-display text-xl tracking-wide uppercase text-[#144d53]">
-                            {% if tahap == 1 %}TAHAP 1: PARITAS
-                            {% elif tahap == 2 %}TAHAP 2: TEBAK TOTAL
-                            {% else %}TAHAP 3: HASIL RONDE{% endif %}
-                        </h2>
-                    </div>
-                    <span class="text-[11px] font-mono-num font-bold bg-[#de922c] text-[#1e1b18] px-2 py-0.5 border border-[#1e1b18]">
-                        {% if tahap == 1 %}STEP 1{% elif tahap == 2 %}STEP 2{% else %}DONE{% endif %}
-                    </span>
-                </div>
+  {% else %}
+    {% if status == "menang_sempurna" %}
+      <div class="konfeti" aria-hidden="true">{% for i in "123456789012345678" %}<i></i>{% endfor %}</div>
+    {% endif %}
+    <div class="meja terbuka">
+      <div class="tempurung angkat"></div>
+      <div class="deret">
+        {% for angka in hasil_dadu %}
+          <div class="dadu d{{ angka }}" role="img" aria-label="Dadu {{ forloop.counter }}: {{ angka }}">
+            {% for i in "123456789" %}<i></i>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <h1>
+      {% if status == "kalah_tahap_1" %}Kalah di Tahap 1
+      {% elif status == "menang_sempurna" %}🏆 Menang Sempurna!
+      {% else %}Menang Sebagian{% endif %}
+    </h1>
+    <p class="total">Total <b>{{ total }}</b></p>
 
-                <!-- Step Progress Pills -->
-                <ol class="grid grid-cols-3 gap-1.5 mb-4 text-[10px] font-mono-num font-bold text-center" aria-label="Tahapan">
-                    <li class="py-1 px-1.5 border-2 border-[#1e1b18] rounded {% if tahap == 1 %}bg-[#de922c] text-[#1e1b18]{% else %}bg-white text-slate-500{% endif %}">
-                        1. GANJIL/GENAP
-                    </li>
-                    <li class="py-1 px-1.5 border-2 border-[#1e1b18] rounded {% if tahap == 2 %}bg-[#de922c] text-[#1e1b18]{% else %}bg-white text-slate-500{% endif %}">
-                        2. TOTAL
-                    </li>
-                    <li class="py-1 px-1.5 border-2 border-[#1e1b18] rounded {% if tahap == 3 %}bg-[#de922c] text-[#1e1b18]{% else %}bg-white text-slate-500{% endif %}">
-                        3. HASIL
-                    </li>
-                </ol>
+    <div class="status {% if status == 'kalah_tahap_1' %}salah{% else %}benar{% endif %}">
+      {% if status == "kalah_tahap_1" %}✘{% else %}✔{% endif %}
+      Ganjil/Genap: kamu pilih {{ tebakan_jenis|title }}
+    </div>
+    {% if status != "kalah_tahap_1" %}
+      <div class="status {% if status == 'menang_sempurna' %}benar{% else %}salah{% endif %}">
+        {% if status == "menang_sempurna" %}✔{% else %}✘{% endif %}
+        Total: kamu tebak {{ tebakan_total }}
+      </div>
+    {% else %}
+      <div class="status lewati">Tebak total: tidak dijalankan</div>
+    {% endif %}
 
-                {% if contekan %}
-                <div class="mb-3 bg-[#144d53] text-[#f7f2e4] border-2 border-[#1e1b18] rounded-lg px-3 py-2 text-xs font-mono-num">
-                    DEBUG MODE — Hasil Dadu: {{ contekan|join:", " }}
-                </div>
-                {% endif %}
+    <form action="{% url 'main_lagi' %}" method="post">
+      {% csrf_token %}
+      <button class="tombol" type="submit">🔁 Main Lagi</button>
+    </form>
+  {% endif %}
 
-                {% if pesan_error %}
-                <div class="mb-3 bg-[#9e2a2b] text-[#f7f2e4] border-2 border-[#1e1b18] rounded-lg px-3 py-2 text-xs font-bold shadow-[3px_3px_0px_#1e1b18]" role="alert">
-                    {{ pesan_error }}
-                </div>
-                {% endif %}
-
-                {% if tahap == 1 %}
-                <form action="{% url 'tahap_1' %}" method="post" class="flex flex-col gap-4">
-                    {% csrf_token %}
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-                            ▸ PILIH JUMLAH DADU
-                        </label>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <label class="radio-chip cursor-pointer">
-                                <input type="radio" name="jumlah_dadu" value="1" class="sr-only" {% if jumlah_dadu == 1 %}checked{% endif %} onchange="updatePreviewDice(1)">
-                                <span class="btn-brutal block text-center py-2.5 rounded-lg font-extrabold text-sm bg-white text-[#1e1b18]">
-                                    1 DADU
-                                </span>
-                            </label>
-                            <label class="radio-chip cursor-pointer">
-                                <input type="radio" name="jumlah_dadu" value="2" class="sr-only" {% if jumlah_dadu == 2 %}checked{% endif %} onchange="updatePreviewDice(2)">
-                                <span class="btn-brutal block text-center py-2.5 rounded-lg font-extrabold text-sm bg-white text-[#1e1b18]">
-                                    2 DADU
-                                </span>
-                            </label>
-                            <label class="radio-chip cursor-pointer">
-                                <input type="radio" name="jumlah_dadu" value="3" class="sr-only" {% if jumlah_dadu == 3 %}checked{% endif %} onchange="updatePreviewDice(3)">
-                                <span class="btn-brutal block text-center py-2.5 rounded-lg font-extrabold text-sm bg-white text-[#1e1b18]">
-                                    3 DADU
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-                            ▸ TEBAK PARITAS TOTAL (ODD / EVEN)
-                        </label>
-                        <div class="grid grid-cols-2 gap-3">
-                            <button type="submit" name="tebakan_jenis" value="ganjil"
-                                class="btn-brutal py-3.5 px-3 rounded-xl font-display text-2xl tracking-wider bg-[#9e2a2b] text-[#f7f2e4] flex flex-col items-center justify-center cursor-pointer">
-                                <span>GANJIL</span>
-                                <span class="font-mono-num text-[10px] tracking-widest bg-black/25 px-2 rounded">ODD</span>
-                            </button>
-                            <button type="submit" name="tebakan_jenis" value="genap"
-                                class="btn-brutal py-3.5 px-3 rounded-xl font-display text-2xl tracking-wider bg-[#144d53] text-[#f7f2e4] flex flex-col items-center justify-center cursor-pointer">
-                                <span>GENAP</span>
-                                <span class="font-mono-num text-[10px] tracking-widest bg-black/25 px-2 rounded">EVEN</span>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-
-                {% elif tahap == 2 %}
-                <div class="mb-4 bg-[#144d53] text-[#f7f2e4] border-2 border-[#1e1b18] rounded-xl p-3 shadow-[3px_3px_0px_#1e1b18] text-xs font-bold">
-                    ✔ Tebakan <span class="underline uppercase text-[#de922c]">{{ tebakan_jenis }}</span> kamu BENAR! Sekarang tebak total seluruh dadu.
-                </div>
-
-                <form action="{% url 'tahap_2' %}" method="post" class="flex flex-col gap-4">
-                    {% csrf_token %}
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="text-xs font-extrabold uppercase tracking-wider">
-                                ▸ PILIH ANGKA TOTAL
-                            </label>
-                            <span class="text-[11px] font-mono-num font-bold bg-[#1e1b18] text-[#f7f2e4] px-2 py-0.5 rounded">{{ total_min }}–{{ total_max }}</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-2">
-                            {% for n in pilihan_total %}
-                            <label class="radio-chip cursor-pointer">
-                                <input type="radio" name="tebakan_total" value="{{ n }}" class="sr-only" required>
-                                <span class="btn-brutal block text-center py-2 rounded-lg font-mono-num font-extrabold text-sm bg-white text-[#1e1b18] hover:bg-[#de922c]/40">
-                                    {{ n }}
-                                </span>
-                            </label>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <button type="submit"
-                        class="btn-brutal mt-1 w-full py-3.5 rounded-xl font-display text-2xl tracking-wider uppercase flex items-center justify-center gap-2 bg-[#de922c] text-[#1e1b18] cursor-pointer">
-                        <i data-lucide="check-circle-2" class="w-6 h-6 stroke-[2.5]"></i>
-                        <span>CEK JAWABAN!</span>
-                    </button>
-                </form>
-
-                {% else %}
-                <div class="space-y-3">
-                    <div class="border-2 border-[#1e1b18] rounded-xl p-3 text-xs font-bold flex items-center justify-between {% if status == 'kalah_tahap_1' %}bg-[#9e2a2b] text-[#f7f2e4]{% else %}bg-[#144d53] text-[#f7f2e4]{% endif %}">
-                        <span>Tahap 1 (Ganjil/Genap): {{ tebakan_jenis|title }}</span>
-                        <span class="font-mono-num">{% if status == "kalah_tahap_1" %}✘ SALAH{% else %}✔ BENAR{% endif %}</span>
-                    </div>
-
-                    {% if status != "kalah_tahap_1" %}
-                    <div class="border-2 border-[#1e1b18] rounded-xl p-3 text-xs font-bold flex items-center justify-between {% if status == 'menang_sempurna' %}bg-[#de922c] text-[#1e1b18]{% else %}bg-white text-[#1e1b18]{% endif %}">
-                        <span>Tahap 2 (Total): {{ tebakan_total }}</span>
-                        <span class="font-mono-num">{% if status == "menang_sempurna" %}✔ BENAR{% else %}✘ SALAH{% endif %}</span>
-                    </div>
-                    {% else %}
-                    <div class="border-2 border-[#1e1b18] rounded-xl p-3 text-xs font-bold bg-white text-slate-500 flex items-center justify-between">
-                        <span>Tahap 2 (Tebak Total)</span>
-                        <span class="font-mono-num">TIDAK DIJALANKAN</span>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <form action="{% url 'main_lagi' %}" method="post" class="mt-4">
-                    {% csrf_token %}
-                    <button type="submit"
-                        class="btn-brutal w-full py-3.5 rounded-xl font-display text-2xl tracking-wider uppercase flex items-center justify-center gap-2 bg-[#de922c] text-[#1e1b18] cursor-pointer">
-                        <i data-lucide="rotate-ccw" class="w-6 h-6 stroke-[2.5]"></i>
-                        <span>MAIN LAGI</span>
-                    </button>
-                </form>
-                {% endif %}
-            </div>
-        </section>
-
-        <!-- CENTER PANEL: RETRO ARENA -->
-        <section class="lg:col-span-5 flex flex-col gap-4">
-            <div id="dice-arena" class="arena-stage flex-1 min-h-[340px] rounded-2xl p-6 flex flex-col items-center justify-between relative">
-                <div class="relative z-10 w-full flex justify-between items-start">
-                    <span class="bg-[#1e1b18] text-[#f7f2e4] font-mono-num text-[11px] px-2.5 py-1 border border-[#f7f2e4]/30 uppercase">
-                        ARENA // DICE TRAY
-                    </span>
-                    <span class="bg-[#de922c] text-[#1e1b18] font-mono-num text-xs font-extrabold px-2.5 py-1 border-2 border-[#1e1b18] shadow-[3px_3px_0px_#1e1b18]">
-                        {{ jumlah_dadu }} DADU
-                    </span>
-                </div>
-
-                <!-- 3D Cubes Stage -->
-                <div id="dice-stage" class="relative z-10 flex flex-wrap items-center justify-center gap-6 my-auto py-4"></div>
-
-                <!-- Dynamic Result Callout -->
-                <div id="result-banner" class="relative z-10 w-full">
-                    {% if tahap == 1 %}
-                    <div class="bg-[#f7f2e4] border-2 border-[#1e1b18] shadow-[5px_5px_0px_#1e1b18] px-4 py-3 rounded-xl text-center">
-                        <p class="text-[11px] font-mono-num font-bold text-slate-600 uppercase">TAHAP 1 // SIAP DIKOCOK</p>
-                        <p class="text-base font-extrabold text-[#1e1b18] mt-0.5">
-                            Pilih jumlah dadu &amp; tebak <span class="text-[#9e2a2b]">GANJIL</span> atau <span class="text-[#144d53]">GENAP</span>!
-                        </p>
-                    </div>
-                    {% elif tahap == 2 %}
-                    <div class="bg-[#de922c] border-2 border-[#1e1b18] shadow-[5px_5px_0px_#1e1b18] px-4 py-3 rounded-xl text-center">
-                        <p class="text-[11px] font-mono-num font-bold text-[#1e1b18] uppercase">TAHAP 2 // DADU SUDAH DIKOCOK</p>
-                        <p class="text-base font-extrabold text-[#1e1b18] mt-0.5">
-                            {{ jumlah_dadu }} DADU • <span class="uppercase">{{ tebakan_jenis }}</span> ✔ • TEBAK TOTAL ({{ total_min }}–{{ total_max }})
-                        </p>
-                    </div>
-                    {% else %}
-                        {% if status == "menang_sempurna" %}
-                        <div class="bg-[#de922c] border-2 border-[#1e1b18] shadow-[6px_6px_0px_#1e1b18] px-4 py-3 rounded-xl flex items-center justify-center gap-3 -rotate-1">
-                            <img src="{% static 'assets/opt/menang_sempurna.webp' %}" alt="Menang Sempurna" class="w-12 h-12 object-contain shrink-0 scale-[1.8] ml-2 mr-4">
-                            <div class="text-left">
-                                <p class="font-display text-2xl text-[#1e1b18] tracking-wider leading-none">★ MENANG SEMPURNA! ★</p>
-                                <p class="text-xs font-extrabold text-[#1e1b18] mt-1">
-                                    TOTAL DADU: <span class="bg-[#1e1b18] text-[#f7f2e4] px-2 py-0.5 font-mono-num">{{ total }}</span> • TEBAKAN TEPAT!
-                                </p>
-                            </div>
-                        </div>
-                        {% elif status == "menang_sebagian" %}
-                        <div class="bg-[#f7f2e4] border-2 border-[#1e1b18] shadow-[6px_6px_0px_#1e1b18] px-4 py-3 rounded-xl flex items-center justify-center gap-3">
-                            <img src="{% static 'assets/opt/menang_sebagian.webp' %}" alt="Menang Sebagian" class="w-12 h-12 object-contain shrink-0 scale-[1.8] ml-2 mr-4">
-                            <div class="text-left">
-                                <p class="font-display text-2xl text-[#144d53] tracking-wider leading-none">MENANG SEBAGIAN!</p>
-                                <p class="text-xs font-extrabold text-[#1e1b18] mt-1">
-                                    TOTAL DADU: <span class="bg-[#144d53] text-[#f7f2e4] px-2 py-0.5 font-mono-num">{{ total }}</span> • TEBAKAN KAMU: {{ tebakan_total }}
-                                </p>
-                            </div>
-                        </div>
-                        {% else %}
-                        <div class="bg-[#1e1b18] text-[#f7f2e4] border-2 border-[#1e1b18] shadow-[6px_6px_0px_#9e2a2b] px-4 py-3 rounded-xl flex items-center justify-center gap-3">
-                            <img src="{% static 'assets/opt/kalah.webp' %}" alt="Kalah di Tahap 1" class="w-12 h-12 object-contain shrink-0 scale-[1.8] ml-2 mr-4">
-                            <div class="text-left">
-                                <p class="font-display text-2xl text-[#de922c] tracking-wider leading-none">KALAH DI TAHAP 1</p>
-                                <p class="text-xs font-bold text-slate-300 mt-1">
-                                    TOTAL DADU: <span class="text-white font-mono-num">{{ total }}</span> • PILIHAN KAMU: {{ tebakan_jenis|upper }}
-                                </p>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endif %}
-                </div>
-            </div>
-        </section>
-
-        <!-- RIGHT PANEL: STATUS & PANDUAN SKOR -->
-        <section class="lg:col-span-3 scrapbook-board rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="flex flex-col gap-3">
-                <div class="flex items-center justify-between border-b-2 border-[#1e1b18] pb-2.5">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-[#1e1b18] text-[#f7f2e4] font-mono-num text-xs px-2 py-0.5 font-bold">INFO</span>
-                        <h2 class="font-display text-xl tracking-wide uppercase text-[#144d53]">STATUS RONDE</h2>
-                    </div>
-                </div>
-
-                <div class="bg-white border-2 border-[#1e1b18] rounded-xl p-3 shadow-[3px_3px_0px_#1e1b18] space-y-2 text-xs">
-                    <div class="flex justify-between">
-                        <span class="font-bold text-slate-600">Jumlah Dadu</span>
-                        <span class="font-mono-num font-extrabold">{{ jumlah_dadu }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="font-bold text-slate-600">Paritas</span>
-                        <span class="font-mono-num font-extrabold uppercase">{{ tebakan_jenis|default:"-" }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="font-bold text-slate-600">Tebakan Total</span>
-                        <span class="font-mono-num font-extrabold">{{ tebakan_total|default:"-" }}</span>
-                    </div>
-                    <div class="flex justify-between border-t border-dashed border-[#1e1b18]/30 pt-2">
-                        <span class="font-bold text-slate-600">Total Dadu</span>
-                        <span class="font-mono-num font-extrabold">{% if tahap == 3 %}{{ total }}{% else %}???{% endif %}</span>
-                    </div>
-                </div>
-
-                <div class="bg-[#144d53] text-[#f7f2e4] border-2 border-[#1e1b18] rounded-xl p-3 shadow-[3px_3px_0px_#1e1b18] text-[11px] space-y-1.5">
-                    <p class="font-display text-sm tracking-wider text-[#de922c]">ATURAN SKOR</p>
-                    <p>• Paritas Salah → <span class="text-[#ff8a80] font-bold">Kalah Tahap 1</span></p>
-                    <p>• Paritas Benar, Total Salah → <span class="text-[#f7f2e4] font-bold">Menang Sebagian</span></p>
-                    <p>• Paritas &amp; Total Benar → <span class="text-[#de922c] font-bold">Menang Sempurna</span></p>
-                </div>
-            </div>
-
-            <div class="pt-3 border-t-2 border-[#1e1b18] grid grid-cols-2 gap-2 text-center text-xs font-extrabold">
-                <a href="{% url 'aturan' %}" class="btn-brutal bg-white text-[#1e1b18] py-2 rounded-lg">ATURAN</a>
-                <a href="{% url 'menu' %}" class="btn-brutal bg-[#de922c] text-[#1e1b18] py-2 rounded-lg">MENU</a>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="max-w-7xl w-full mx-auto flex items-center justify-between text-[11px] font-mono-num text-[#1e1b18]/80 z-10">
-        <span></span>
-        <span></span>
-    </footer>
-
-    <script>
-        const currentStage = {{ tahap }};
-        const currentDiceCount = {{ jumlah_dadu }};
-        const serverResults = {% if hasil_dadu %}[{% for a in hasil_dadu %}{{ a }}{% if not forloop.last %},{% endif %}{% endfor %}]{% else %}null{% endif %};
-        const roundStatus = "{{ status|default:'' }}";
-
-        const state = { soundEnabled: true };
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-        function playTone(freq, type, duration, vol = 0.08) {
-            if (!state.soundEnabled) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
-        }
-
-        const faceRotations = {
-            1: { x: 0,   y: 0 },
-            6: { x: 0,   y: 180 },
-            2: { x: 0,   y: -90 },
-            5: { x: 0,   y: 90 },
-            3: { x: -90, y: 0 },
-            4: { x: 90,  y: 0 }
-        };
-
-        function createDiceHTML(index) {
-            return `
-                <div class="scene" id="scene-${index}">
-                    <div class="cube" id="cube-${index}">
-                        <div class="cube-face face-1"><span class="pip red pip-c"></span></div>
-                        <div class="cube-face face-2"><span class="pip pip-tl"></span><span class="pip pip-br"></span></div>
-                        <div class="cube-face face-3"><span class="pip pip-tl"></span><span class="pip pip-c"></span><span class="pip pip-br"></span></div>
-                        <div class="cube-face face-4"><span class="pip red pip-tl"></span><span class="pip red pip-tr"></span><span class="pip red pip-bl"></span><span class="pip red pip-br"></span></div>
-                        <div class="cube-face face-5"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-c"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
-                        <div class="cube-face face-6"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-ml"></span><span class="pip pip-mr"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function updatePreviewDice(count) {
-            const stage = document.getElementById('dice-stage');
-            stage.innerHTML = '';
-            for (let i = 0; i < count; i++) {
-                stage.innerHTML += `<div class="mystery-dice" style="animation-delay: ${i * 0.25}s">?</div>`;
-            }
-            playTone(460, 'square', 0.04, 0.05);
-        }
-
-        function renderStage() {
-            const stage = document.getElementById('dice-stage');
-            if (currentStage === 3 && serverResults) {
-                stage.innerHTML = '';
-                serverResults.forEach((_, idx) => {
-                    stage.innerHTML += createDiceHTML(idx);
-                });
-
-                const arena = document.getElementById('dice-arena');
-                arena.classList.add('shake-active');
-
-                requestAnimationFrame(() => {
-                    serverResults.forEach((value, idx) => {
-                        const cube = document.getElementById(`cube-${idx}`);
-                        const target = faceRotations[value] || faceRotations[1];
-                        cube.style.transform = `rotateX(${target.x + 720}deg) rotateY(${target.y + 720}deg)`;
-                    });
-                });
-
-                if (roundStatus === 'menang_sempurna') {
-                    setTimeout(() => {
-                        confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 } });
-                    }, 500);
-                }
-            } else {
-                stage.innerHTML = '';
-                for (let i = 0; i < currentDiceCount; i++) {
-                    stage.innerHTML += `<div class="mystery-dice" style="animation-delay: ${i * 0.25}s">?</div>`;
-                }
-            }
-        }
-
-        document.getElementById('sound-toggle').addEventListener('click', () => {
-            state.soundEnabled = !state.soundEnabled;
-            document.getElementById('sound-icon').setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
-            lucide.createIcons();
-            if (window.RetroAudio) {
-                window.RetroAudio.setMuted(!state.soundEnabled);
-            }
-        });
-
-        lucide.createIcons();
-        renderStage();
-
-        // Gameplay SFX via RetroAudio
-        document.querySelectorAll('form').forEach((form) => {
-            form.addEventListener('submit', () => {
-                if (state.soundEnabled && window.RetroAudio) {
-                    window.RetroAudio.playDiceRollSfx();
-                }
-            });
-        });
-
-        document.querySelectorAll('label').forEach((lbl) => {
-            lbl.addEventListener('click', () => {
-                if (state.soundEnabled && window.RetroAudio) {
-                    window.RetroAudio.playClickSfx();
-                }
-            });
-        });
-
-        if (currentStage === 3 && state.soundEnabled && window.RetroAudio) {
-            setTimeout(() => {
-                if (roundStatus === 'menang_sempurna') {
-                    window.RetroAudio.playWinSfx();
-                } else if (roundStatus === 'menang_sebagian') {
-                    window.RetroAudio.playPartialWinSfx();
-                } else {
-                    window.RetroAudio.playLoseSfx();
-                }
-            }, 350);
-        }
-    </script>
-    <script src="{% static 'js/retro_audio.js' %}"></script>
-</body>
-</html>
+  <a class="kembali" href="{% url 'menu' %}">← Kembali ke Menu Utama</a>
+{% endblock %}

@@ -8,7 +8,7 @@ class Dadu:
 
     def kocok (self) -> int:
         self.nilai = random.randint(1, self.sisi)
-        return self.nilai
+        return self.sisi
 
 class GameTebakDadu:
     """Mengelola logika permainan Tebak dadu 2 Tahap."""
@@ -38,16 +38,8 @@ class GameTebakDadu:
 
     def cek_tahap_1(self, tebakan_jenis: str) -> bool:
         """Memeriksa apakah tebakan ganjil/genap pemain sesuai dengan total dadu"""
-        return tebakan_jenis.strip().lower() == self.get_jenis_total()
+        return tebakan_jenis.strip().lower() == self.get_total()
 
     def cek_tahap_2(self, tebakkan_total: int) -> bool:
         """Memeriksa apakah tebakkan total sama dengan jumlah seluruh dadu."""
         return tebakkan_total == self.get_total()
-
-    def menang_sempurna(self, tebakan_total: int) -> bool:
-        """Mengembalikan True jika tebakan total tepat sama dengan total dadu."""
-        return self.cek_tahap_2(tebakan_total)
-
-    def menang_sebagian(self, tebakan_total: int) -> bool:
-        """Mengembalikan True jika lolos tahap 1 namun tebakan total belum tepat."""
-        return not self.cek_tahap_2(tebakan_total)
