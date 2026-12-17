@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block judul %}Panduan Bermain - Tebak Dadu{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/info.css' %}">{% endblock %}
+{% block isi %}
+  <h1>Panduan Bermain</h1>
+  <ol class="aturan">
+    <li>Klik <b>Mainkan Game</b> dari menu utama.</li>
+    <li>Pilih jumlah dadu yang ingin dimainkan (<b>1, 2, atau 3 dadu</b>).</li>
+    <li>Pada <b>Tahap 1</b>, tebak apakah total angka seluruh dadu bernilai <b>Ganjil</b> atau <b>Genap</b>.</li>
+    <li>Jika tebakan Tahap 1 benar, lanjutkan ke <b>Tahap 2</b> untuk menebak <b>total nilai seluruh dadu</b>.</li>
+    <li>Lihat rincian hasil akhir dan klik <b>Main Lagi</b> untuk memulai ronde baru.</li>
+  </ol>
+  <a class="kembali" href="{% url 'menu' %}">← Kembali ke Menu Utama</a>
+{% endblock %}
