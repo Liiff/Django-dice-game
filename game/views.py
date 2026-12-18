@@ -129,7 +129,6 @@ def tahap_2(request):
     game = GameTebakDadu(jumlah, hasil_dadu=hasil_dadu)
 
     # Mengevaluasi hasil tebakan menggunakan menang_sempurna dan menang_sebagian
-    # (Disesuaikan agar 100% match dengan kriteria issue UAS)
     if game.menang_sempurna(tebakan_total):
         status = "menang_sempurna"
     elif game.menang_sebagian(tebakan_total):
