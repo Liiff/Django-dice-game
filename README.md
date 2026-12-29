@@ -125,5 +125,8 @@ Project ini dikembangkan dengan bantuan AI:
 | No | Tools AI |
 |----|----------|
 | 1 | Claude |
-| 2 | Antigravity |
+| 2 | Antigravity IDE|
 
+## Repository
+
+https://github.com/Liiff/Django-dice-game
